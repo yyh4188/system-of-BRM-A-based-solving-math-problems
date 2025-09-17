@@ -1,0 +1,7 @@
+flask
+flask
+flask-cors
+torch
+pillow
+requests
+numpy

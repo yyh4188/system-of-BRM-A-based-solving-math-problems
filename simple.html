@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>多模态数学应用题解答</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#4F46E5',
+            secondary: '#7C3AED',
+            accent: '#EC4899',
+            dark: '#1F2937',
+            light: '#F9FAFB'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          animation: {
+            'float': 'float 6s ease-in-out infinite',
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-10px)' },
+            }
+          }
+        },
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .text-shadow {
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+      .gradient-bg {
+        background: linear-gradient(135deg, var(--tw-gradient-stops));
+      }
+      .card-hover {
+        transition: all 0.3s ease;
+      }
+      .card-hover:hover {
+        transform: translateY(-5px);
+      }
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-indigo-50 min-h-screen font-sans text-dark">
+  <!-- 背景装饰 -->
+  <div class="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+    <div class="absolute -top-20 -right-20 w-80 h-80 bg-primary/10 rounded-full blur-3xl"></div>
+    <div class="absolute top-1/3 -left-20 w-96 h-96 bg-secondary/10 rounded-full blur-3xl"></div>
+    <div class="absolute -bottom-32 right-1/4 w-72 h-72 bg-accent/10 rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- 导航栏 -->
+  <nav class="bg-white/80 backdrop-blur-lg border-b border-indigo-100 sticky top-0 z-10 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-16">
+        <div class="flex items-center">
+          <div class="flex-shrink-0 flex items-center">
+            <i class="fa fa-calculator text-primary text-2xl mr-2"></i>
+            <span class="font-bold text-xl text-dark">数智解题</span>
+          </div>
+          <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
+            <a href="simple.html" class="inline-flex items-center px-1 pt-1 border-b-2 border-primary text-sm font-medium text-primary">
+              <i class="fa fa-home mr-2"></i>首页
+            </a>
+            <a href="history.html" class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium hover:text-primary hover:border-primary transition-colors">
+              <i class="fa fa-history mr-2"></i>历史记录
+            </a>
+          </div>
+        </div>
+        <div class="flex items-center space-x-4">
+          <div id="user-profile" class="hidden items-center space-x-2">
+            <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+              <i class="fa fa-user"></i>
+            </div>
+            <span class="text-sm font-medium text-gray-700" id="username-display">用户名</span>
+            <button id="logout-btn" class="text-sm text-gray-600 hover:text-primary transition-colors">
+              <i class="fa fa-sign-out mr-1"></i>退出登录
+            </button>
+          </div>
+          <button id="theme-toggle" class="p-2 rounded-full hover:bg-indigo-50 transition-colors">
+            <i class="fa fa-moon-o text-gray-600"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 主容器 -->
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <!-- 头部 -->
+    <header class="text-center mb-12 animate-float">
+      <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary mb-4 text-shadow">
+        多模态数学应用题解答
+      </h1>
+      <p class="text-gray-600 text-lg max-w-2xl mx-auto">
+        输入题目描述或上传题目图片，获取详细的数学解答过程和答案
+      </p>
+    </header>
+
+    <!-- 卡片容器 -->
+    <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-indigo-100">
+      <!-- 表单区域 -->
+      <div class="p-6 md:p-8">
+        <!-- 文本输入区域 -->
+        <div class="mb-8">
+          <label for="question" class="block text-sm font-medium text-gray-700 mb-2">
+            <i class="fa fa-pencil-square-o mr-1 text-primary"></i>题目描述
+          </label>
+          <textarea 
+            id="question" 
+            placeholder="请输入数学题的文字描述..."
+            class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all text-base resize-none min-h-[120px]"
+          ></textarea>
+        </div>
+
+        <!-- 图片上传区域 -->
+        <div class="mb-8">
+          <label class="block text-sm font-medium text-gray-700 mb-2">
+            <i class="fa fa-picture-o mr-1 text-primary"></i>上传题目图片
+          </label>
+          <div 
+            id="image-upload" 
+            class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center transition-all hover:border-primary/70 hover:bg-indigo-50 cursor-pointer"
+          >
+            <input type="file" id="image-input" accept="image/*" style="display: none;">
+            <div class="space-y-3">
+              <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 text-primary">
+                <i class="fa fa-cloud-upload text-2xl"></i>
+              </div>
+              <p class="text-gray-600 font-medium">点击上传图片或拖拽文件到此处</p>
+              <p class="text-xs text-gray-500">支持 JPG, PNG, WEBP 等常见图片格式</p>
+            </div>
+            <img id="image-preview" alt="预览" class="hidden mt-4 max-w-full max-h-[250px] mx-auto object-contain rounded-md shadow-sm">
+          </div>
+        </div>
+
+        <!-- 按钮区域 -->
+        <button 
+          id="solve-btn" 
+          class="w-full bg-gradient-to-r from-primary to-secondary text-white font-semibold py-3 px-4 rounded-lg shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-all transform hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2"
+        >
+          <i class="fa fa-lightbulb-o mr-2"></i>获取智能解答
+        </button>
+      </div>
+
+      <!-- 结果区域 -->
+      <div class="border-t border-gray-100 bg-gradient-to-b from-white to-indigo-50">
+        <div class="p-6 md:p-8">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl font-bold text-gray-800 flex items-center">
+              <i class="fa fa-check-circle text-primary mr-2"></i>解答结果
+            </h2>
+            <button id="clear-btn" class="text-sm text-primary hover:text-primary/80 font-medium transition-colors">
+              <i class="fa fa-refresh mr-1"></i>清空
+            </button>
+          </div>
+          
+          <div id="result-content" class="bg-white rounded-lg p-5 border border-gray-100 shadow-sm min-h-[200px] text-gray-700 leading-relaxed overflow-auto">
+            <div class="flex flex-col items-center justify-center h-[200px] text-gray-400">
+              <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+                <i class="fa fa-question-circle text-2xl"></i>
+              </div>
+              <p>请提交题目后查看解答结果</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 功能特点 -->
+    <section class="mt-16">
+      <h2 class="text-2xl font-bold text-center text-gray-800 mb-10">为什么选择我们</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white rounded-xl p-6 shadow-md border border-gray-100 card-hover">
+          <div class="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center text-primary mb-4">
+            <i class="fa fa-bolt text-xl"></i>
+          </div>
+          <h3 class="text-lg font-semibold text-gray-800 mb-2">快速响应</h3>
+          <p class="text-gray-600">AI 智能解题引擎，迅速分析题目并提供详细解答过程。</p>
+        </div>
+        <div class="bg-white rounded-xl p-6 shadow-md border border-gray-100 card-hover">
+          <div class="w-12 h-12 rounded-lg bg-secondary/10 flex items-center justify-center text-secondary mb-4">
+            <i class="fa fa-picture-o text-xl"></i>
+          </div>
+          <h3 class="text-lg font-semibold text-gray-800 mb-2">多模态输入</h3>
+          <p class="text-gray-600">支持文字输入和图片上传，轻松处理各类数学应用题。</p>
+        </div>
+        <div class="bg-white rounded-xl p-6 shadow-md border border-gray-100 card-hover">
+          <div class="w-12 h-12 rounded-lg bg-accent/10 flex items-center justify-center text-accent mb-4">
+            <i class="fa fa-book text-xl"></i>
+          </div>
+          <h3 class="text-lg font-semibold text-gray-800 mb-2">详细解析</h3>
+          <p class="text-gray-600">不仅仅是答案，更提供完整的解题思路和步骤说明。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="bg-white/80 backdrop-blur-lg border-t border-gray-200 mt-16">
+    <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row justify-between items-center">
+        <div class="flex items-center mb-4 md:mb-0">
+          <i class="fa fa-calculator text-primary text-xl mr-2"></i>
+          <span class="font-semibold text-gray-700">数智解题 © 2025</span>
+        </div>
+        <div class="flex space-x-6">
+          <a href="#" class="text-gray-500 hover:text-primary transition-colors">
+            <i class="fa fa-github text-xl"></i>
+          </a>
+          <a href="#" class="text-gray-500 hover:text-primary transition-colors">
+            <i class="fa fa-twitter text-xl"></i>
+          </a>
+          <a href="#" class="text-gray-500 hover:text-primary transition-colors">
+            <i class="fa fa-linkedin text-xl"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 加载动画模态框 -->
+  <div id="loading-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 text-center">
+      <div class="inline-block w-16 h-16 border-4 border-primary/20 border-t-primary rounded-full animate-spin mb-4"></div>
+      <h3 class="text-xl font-bold text-gray-800 mb-2">正在智能解题中</h3>
+      <p class="text-gray-600">AI 正在分析您的题目，请稍候...</p>
+    </div>
+  </div>
+
+  <script>
+    // DOM 元素
+    const imageUpload = document.getElementById('image-upload');
+    const imageInput = document.getElementById('image-input');
+    const imagePreview = document.getElementById('image-preview');
+    const solveBtn = document.getElementById('solve-btn');
+    const resultContent = document.getElementById('result-content');
+    const question = document.getElementById('question');
+    const loadingModal = document.getElementById('loading-modal');
+    const clearBtn = document.getElementById('clear-btn');
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeIcon = themeToggle.querySelector('i');
+    const userProfile = document.getElementById('user-profile');
+    const usernameDisplay = document.getElementById('username-display');
+    const logoutBtn = document.getElementById('logout-btn');
+    
+    // 获取当前用户的历史记录键
+    function getHistoryKey() {
+      const user = localStorage.getItem('currentUser');
+      if (user) {
+        const userData = JSON.parse(user);
+        return `history_${userData.username}`;
+      }
+      return 'history_guest';
+    }
+    
+    // 保存问题到历史记录
+    function saveToHistory(questionText, solution) {
+      const historyKey = getHistoryKey();
+      let history = JSON.parse(localStorage.getItem(historyKey) || '[]');
+      
+      // 创建历史记录项
+      const historyItem = {
+        id: Date.now(),
+        question: questionText || '上传的图片题目',
+        solution: solution,
+        timestamp: new Date().toLocaleString('zh-CN')
+      };
+      
+      // 添加到历史记录数组开头
+      history.unshift(historyItem);
+      
+      // 限制历史记录数量为10条
+      if (history.length > 10) {
+        history = history.slice(0, 10);
+      }
+      
+      // 保存到localStorage
+      localStorage.setItem(historyKey, JSON.stringify(history));
+    }
+    
+    // 检查用户是否已登录
+    function checkLogin() {
+      const user = localStorage.getItem('currentUser');
+      if (!user) {
+        // 未登录，重定向到登录页面
+        window.location.href = 'login.html';
+      } else {
+        // 已登录，显示用户信息
+        const userData = JSON.parse(user);
+        usernameDisplay.textContent = userData.username || '用户';
+        userProfile.classList.remove('hidden');
+        userProfile.classList.add('flex');
+      }
+    }
+    
+    // 登出功能
+    logoutBtn.addEventListener('click', function() {
+      localStorage.removeItem('currentUser');
+      window.location.href = 'login.html';
+    });
+    
+    // 页面加载时检查登录状态
+    checkLogin();
+    
+    // 深色模式切换
+    let darkMode = false;
+    themeToggle.addEventListener('click', function() {
+      darkMode = !darkMode;
+      document.body.classList.toggle('dark-mode');
+      
+      if (darkMode) {
+        themeIcon.classList.remove('fa-moon-o');
+        themeIcon.classList.add('fa-sun-o');
+        document.body.classList.add('bg-gray-900', 'text-white');
+        document.body.classList.remove('bg-gradient-to-br', 'from-slate-50', 'to-indigo-50');
+      } else {
+        themeIcon.classList.remove('fa-sun-o');
+        themeIcon.classList.add('fa-moon-o');
+        document.body.classList.remove('bg-gray-900', 'text-white');
+        document.body.classList.add('bg-gradient-to-br', 'from-slate-50', 'to-indigo-50');
+      }
+    });
+    
+    // 处理图片上传
+    imageUpload.addEventListener('click', function() {
+      imageInput.click();
+    });
+    
+    imageInput.addEventListener('change', function() {
+      const file = this.files[0];
+      if (file) {
+        // 显示上传成功的动画
+        imageUpload.classList.add('border-green-500', 'bg-green-50');
+        setTimeout(() => {
+          imageUpload.classList.remove('border-green-500', 'bg-green-50');
+        }, 1500);
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          imagePreview.src = e.target.result;
+          imagePreview.style.display = 'block';
+          // 添加图片淡入动画
+          imagePreview.classList.add('opacity-0');
+          setTimeout(() => {
+            imagePreview.classList.remove('opacity-0');
+            imagePreview.classList.add('opacity-100', 'transition-opacity', 'duration-500');
+          }, 10);
+        }
+        reader.readAsDataURL(file);
+      }
+    });
+    
+    // 处理求解按钮点击
+    solveBtn.addEventListener('click', function() {
+      // 验证输入
+      const questionText = question.value.trim();
+      const hasImage = imagePreview.style.display === 'block';
+      
+      if (!questionText && !hasImage) {
+        // 抖动动画
+        question.classList.add('border-red-500');
+        imageUpload.classList.add('border-red-500');
+        
+        setTimeout(() => {
+          question.classList.remove('border-red-500');
+          imageUpload.classList.remove('border-red-500');
+        }, 1500);
+        
+        return;
+      }
+      
+      // 显示加载动画
+      loadingModal.classList.remove('hidden');
+      loadingModal.classList.add('flex');
+      
+      // 创建FormData对象
+      const formData = new FormData();
+      formData.append('question', questionText);
+      
+      // 如果有图片，添加图片数据
+      if (hasImage) {
+        // 如果imageInput中有文件，直接使用
+        if (imageInput.files && imageInput.files[0]) {
+          formData.append('image', imageInput.files[0]);
+        } else {
+          // 否则从预览图获取base64数据
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          const img = document.getElementById('image-preview');
+          canvas.width = img.width;
+          canvas.height = img.height;
+          ctx.drawImage(img, 0, 0);
+          const base64Image = canvas.toDataURL('image/png');
+          formData.append('image_base64', base64Image);
+        }
+      }
+      
+      // 发送API请求到后端服务
+      fetch('http://localhost:5000/solve', {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => response.json())
+      .then(data => {
+        // 隐藏加载动画
+        loadingModal.classList.add('hidden');
+        loadingModal.classList.remove('flex');
+        
+        if (data.success) {
+          // 格式化解答结果为HTML
+          const result = data.result;
+          const solutionHtml = `
+            <div class="bg-indigo-50 rounded-lg p-4 border border-indigo-100">
+              <h3 class="font-semibold text-indigo-800 mb-2">数学问题解答</h3>
+              <div class="bg-white rounded p-3 my-2 border-l-4 border-indigo-500">
+                <p>${result.solution.replace(/\n/g, '</p><p>')}</p>
+              </div>
+              <div class="mt-3 flex items-center justify-between bg-white p-3 rounded-lg border border-gray-200">
+                <span class="font-medium text-gray-700">最终答案</span>
+                <span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm font-medium">${result.answer}</span>
+              </div>
+              <div class="mt-3 flex items-center text-sm text-gray-600">
+                <span class="mr-2">置信度:</span>
+                <div class="w-24 h-2 bg-gray-200 rounded-full overflow-hidden">
+                  <div class="h-full bg-indigo-500 rounded-full" style="width: ${Math.round(result.confidence * 100)}%"></div>
+                </div>
+                <span class="ml-2">${Math.round(result.confidence * 100)}%</span>
+              </div>
+            </div>
+          `;
+          
+          // 更新结果显示
+          resultContent.innerHTML = `
+            <div class="opacity-0 transition-opacity duration-500" id="animated-result">
+              <div class="space-y-4">
+                ${solutionHtml}
+              </div>
+            </div>
+          `;
+          
+          // 添加淡入动画
+          setTimeout(() => {
+            document.getElementById('animated-result').classList.remove('opacity-0');
+            document.getElementById('animated-result').classList.add('opacity-100');
+          }, 10);
+          
+          // 保存到历史记录
+          saveToHistory(questionText, solutionHtml);
+        } else {
+          // 显示错误信息
+          resultContent.innerHTML = `
+            <div class="bg-red-50 rounded-lg p-4 border border-red-100">
+              <h3 class="font-semibold text-red-800 mb-2">处理失败</h3>
+              <p>${data.error || '处理请求时发生错误'}</p>
+            </div>
+          `;
+        }
+      })
+      .catch(error => {
+        // 隐藏加载动画
+        loadingModal.classList.add('hidden');
+        loadingModal.classList.remove('flex');
+        
+        // 显示错误信息
+        resultContent.innerHTML = `
+          <div class="bg-red-50 rounded-lg p-4 border border-red-100">
+            <h3 class="font-semibold text-red-800 mb-2">连接失败</h3>
+            <p>无法连接到服务器，请检查网络连接或稍后再试。</p>
+          </div>
+        `;
+        
+        console.error('API请求错误:', error);
+      });
+    });
+    
+    // 清空按钮功能
+    clearBtn.addEventListener('click', function() {
+      question.value = '';
+      imagePreview.style.display = 'none';
+      imageInput.value = '';
+      resultContent.innerHTML = `
+        <div class="flex flex-col items-center justify-center h-[200px] text-gray-400">
+          <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+            <i class="fa fa-question-circle text-2xl"></i>
+          </div>
+          <p>请提交题目后查看解答结果</p>
+        </div>
+      `;
+      
+      // 添加清空动画
+      clearBtn.classList.add('scale-95');
+      setTimeout(() => {
+        clearBtn.classList.remove('scale-95');
+      }, 200);
+    });
+    
+    // 注：generateMockSolution函数已被移除，现在使用后端API提供实际解答
+    
+    // 添加拖拽上传功能
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+      imageUpload.addEventListener(eventName, preventDefaults, false);
+    });
+    
+    function preventDefaults(e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    
+    ['dragenter', 'dragover'].forEach(eventName => {
+      imageUpload.addEventListener(eventName, highlight, false);
+    });
+    
+    ['dragleave', 'drop'].forEach(eventName => {
+      imageUpload.addEventListener(eventName, unhighlight, false);
+    });
+    
+    function highlight() {
+      imageUpload.classList.add('border-primary', 'bg-primary/5');
+    }
+    
+    function unhighlight() {
+      imageUpload.classList.remove('border-primary', 'bg-primary/5');
+    }
+    
+    imageUpload.addEventListener('drop', handleDrop, false);
+    
+    function handleDrop(e) {
+      const dt = e.dataTransfer;
+      const files = dt.files;
+      
+      if (files.length > 0) {
+        imageInput.files = files;
+        const file = files[0];
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          imagePreview.src = e.target.result;
+          imagePreview.style.display = 'block';
+          // 添加图片淡入动画
+          imagePreview.classList.add('opacity-0');
+          setTimeout(() => {
+            imagePreview.classList.remove('opacity-0');
+            imagePreview.classList.add('opacity-100', 'transition-opacity', 'duration-500');
+          }, 10);
+        }
+        reader.readAsDataURL(file);
+      }
+    }
+  </script>
+</body>
+</html>
